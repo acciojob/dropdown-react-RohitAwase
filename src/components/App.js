@@ -218,35 +218,44 @@ const states = [
     ],
   },
 ];
+
 function App() {
-  const [stateIndex, setStateIndex] = useState(0);
-  const [cityIndex, setCityIndex] = useState(0);
-  const [landmarkIndex, setLandmarkIndex] = useState(0);
+  const [selectedState, setSelectedState] = useState(states[0]);
+  const [selectedCity, setSelectedCity] = useState(states[0].city[0]);
+  const [selectedLandmark, setSelectedLandmark] = useState(
+    states[0].city[0].landmarks[0]
+  );
 
-  const selectedState = state[stateIndex];
-  const selectedCity = selectedState.cities[cityIndex];
-  const selectedLandmark = selectedCity.landmarks[landmarkIndex];
+  const handleStateChange = (e) => {
+    const state = states[Number(e.target.value)];
 
-  function handleStateChange(e) {
-    setStateIndex(Number(e.target.value));
-    setCityIndex(0);
-    setLandmarkIndex(0);
-  }
+    setSelectedState(state);
+    setSelectedCity(state.city[0]);
+    setSelectedLandmark(state.city[0].landmarks[0]);
+  };
 
-  function handleCityChange(e) {
-    setCityIndex(Number(e.target.value));
-    setLandmarkIndex(0);
-  }
+  const handleCityChange = (e) => {
+    const city = selectedState.city[Number(e.target.value)];
 
-  function handleLandmarkChange(e) {
-    setLandmarkIndex(Number(e.target.value));
-  }
+    setSelectedCity(city);
+    setSelectedLandmark(city.landmarks[0]);
+  };
+
+  const handleLandmarkChange = (e) => {
+    const landmark = selectedCity.landmarks[Number(e.target.value)];
+
+    setSelectedLandmark(landmark);
+  };
 
   return (
     <div>
-      {/* State Dropdown */}
-      <select id="state" value={stateIndex} onChange={handleStateChange}>
-        {state.map((state, index) => (
+      {/* State */}
+      <select
+        id="state"
+        value={states.indexOf(selectedState)}
+        onChange={handleStateChange}
+      >
+        {states.map((state, index) => (
           <option key={index} value={index}>
             {state.name}
           </option>
@@ -256,9 +265,13 @@ function App() {
       <div id="state-name">{selectedState.name}</div>
       <div id="state-description">{selectedState.description}</div>
 
-      {/* City Dropdown */}
-      <select id="city" value={cityIndex} onChange={handleCityChange}>
-        {selectedState.cities.map((city, index) => (
+      {/* City */}
+      <select
+        id="city"
+        value={selectedState.city.indexOf(selectedCity)}
+        onChange={handleCityChange}
+      >
+        {selectedState.city.map((city, index) => (
           <option key={index} value={index}>
             {city.name}
           </option>
@@ -268,10 +281,10 @@ function App() {
       <div id="city-name">{selectedCity.name}</div>
       <div id="city-description">{selectedCity.description}</div>
 
-      {/* Landmark Dropdown */}
+      {/* Landmark */}
       <select
         id="landmark"
-        value={landmarkIndex}
+        value={selectedCity.landmarks.indexOf(selectedLandmark)}
         onChange={handleLandmarkChange}
       >
         {selectedCity.landmarks.map((landmark, index) => (
